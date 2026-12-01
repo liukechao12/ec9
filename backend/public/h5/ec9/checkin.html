@@ -6,6 +6,61 @@
 <title data-i18n="checkin_title">活动签到</title>
 <!-- 绝对路径：/checkin/<码> 与 /h5/ec9/checkin.html 两种入口下都能正确加载资源 -->
 <link rel="stylesheet" href="/h5/ec9/css/style.css?v=20261118ec8ck">
+<style>
+/* ===== 签到成功页 · 三段票面（2026-12-01；仅本页生效） ===== */
+#app.ck-page.ck-blue { background: #3056D4; }
+.ck-result-wrap { padding: 0 12px 26px; }
+.ck-result-wrap .btn-primary { margin-top: 12px; }
+.ck-result-wrap .btn-primary.btn-home { background: #2A2A2C; margin-top: 10px; }
+.ck-ticket {
+  background: #fff; border-radius: 16px; margin-top: -18px; position: relative; overflow: hidden;
+  box-shadow: 0 -6px 0 rgba(255,255,255,.22), 0 6px 22px rgba(12,28,80,.28);
+}
+.tk-accent { height: 4px; background: var(--tk-accent,#3056D4); }
+.tk-face { padding: 18px 20px 16px; position: relative; }
+.tk-badge {
+  position: absolute; top: 18px; right: 20px; font-size: 11px; font-weight: 600;
+  border-radius: 11px; padding: 3px 10px; letter-spacing: .3px;
+  background: var(--tk-badge-bg,#eaf0ff); color: var(--tk-badge-fg,#3056D4);
+  border: 1px solid var(--tk-badge-bd,#cfe0ff);
+}
+.tk-kind { font-size: 27px; font-weight: 800; color: var(--tk-accent,#3056D4); letter-spacing: 1px; line-height: 1.25; }
+.tk-kind-en { font-size: 11px; color: #86909C; letter-spacing: .6px; margin-top: 3px; }
+.tk-event { font-size: 12.5px; color: #4E5969; margin-top: 13px; font-weight: 600; }
+.tk-meta { font-size: 11.5px; color: #86909C; margin-top: 4px; line-height: 1.7; }
+.tk-sep { border-top: 1.5px dashed #E5E6EB; position: relative; }
+.tk-sep::before,.tk-sep::after {
+  content: ""; position: absolute; top: -7px; width: 14px; height: 14px;
+  border-radius: 50%; background: #3056D4;
+}
+.tk-sep::before { left: -7px; } .tk-sep::after { right: -7px; }
+.tk-ok { text-align: center; padding: 20px 20px 18px; }
+.tk-ok img { width: 86px; height: 86px; object-fit: contain; display: block; margin: 0 auto; }
+.tk-ok .t { font-size: 23px; font-weight: 600; color: #4E5969; letter-spacing: 1px; margin-top: 10px; }
+.tk-ok .s { font-size: 12px; color: #86909C; margin-top: 5px; }
+.tk-ok .stamp {
+  display: inline-block; margin-top: 9px; font-size: 11px; color: #6b7280;
+  background: #f5f7fa; border: 1px solid #eef1f6; border-radius: 12px; padding: 3px 12px;
+}
+.tk-guest { padding: 16px 20px 4px; }
+.tk-guest .h { font-size: 12px; font-weight: 700; color: #4E5969; letter-spacing: .5px; margin-bottom: 10px; }
+.tk-row { display: flex; font-size: 12.5px; padding: 4px 0; align-items: baseline; }
+.tk-row .k { width: 78px; flex-shrink: 0; color: #86909C; }
+.tk-row .v { color: #1D2129; font-weight: 500; flex: 1; word-break: break-all; }
+.tk-row .v.big { font-size: 17px; font-weight: 800; }
+.tk-row .v.hl { color: #3056D4; font-weight: 700; }
+html[lang="en"] .tk-row .k { width: 112px; font-size: 12px; }
+.tk-perks { padding: 10px 20px 16px; }
+.tk-perks .bar {
+  display: flex; gap: 18px; border-bottom: 1px solid #E5E6EB; padding-bottom: 8px;
+  font-size: 12.5px; color: #86909C;
+}
+.tk-perks .bar .on { color: #3056D4; font-weight: 600; border-bottom: 2px solid #3056D4; padding-bottom: 7px; margin-bottom: -9px; }
+.tk-perks .tk-tab { cursor: pointer; }
+.tk-panel ul { margin: 10px 0 0; padding-left: 16px; font-size: 12px; color: #4E5969; line-height: 1.9; }
+.tk-panel.is-agenda { padding-top: 10px; }
+.tk-fold { font-size: 11.5px; color: #3056D4; text-align: center; padding: 8px 20px 0; cursor: pointer; }
+</style>
 </head>
 <body>
 <div id="app" class="ck-page">
@@ -45,28 +100,22 @@
     <div class="error-pill hidden" id="errPill"></div>
   </div>
 
-  <!-- 签到成功 -->
-  <div class="sheet result-page hidden" id="pgOk">
-    <div class="result-icon"><img src="/h5/ec9/assets/earth_green_signin.png" alt=""></div>
-    <div class="result-title" data-i18n="checkin_ok">签到成功</div>
-    <div class="result-sub" data-i18n="checkin_done_tip">签到成功，请出示电子票入场</div>
-    <div class="fee-box" id="okBox" style="text-align:left;margin-top:16px"></div>
+  <!-- 签到成功：上票面信息 / 中签到状态 / 下嘉宾信息（2026-12-01） -->
+  <div class="ck-result-wrap hidden" id="pgOk">
+    <div class="ck-ticket" id="okTicket"></div>
     <button class="btn-primary" id="btnOkTicket" data-i18n="view_eticket">查看电子票</button>
-    <button class="btn-primary" id="btnOkHome" style="background:#2A2A2C" data-i18n="back_home">回到首页</button>
+    <button class="btn-primary btn-home" id="btnOkHome" data-i18n="back_home">回到首页</button>
   </div>
 
-  <!-- 已签到 -->
-  <div class="sheet result-page hidden" id="pgRepeat">
-    <div class="result-icon"><img src="/h5/ec9/assets/earth_blue_repeat.png" alt=""></div>
-    <div class="result-title" data-i18n="checkin_already">您已签到</div>
-    <div class="result-sub" data-i18n="checkin_already_sub">无需重复签到，如有疑问请联系现场工作人员</div>
-    <div class="fee-box" id="repeatBox" style="text-align:left;margin-top:16px"></div>
+  <!-- 已签到：同一张票面，仅状态文案/图标不同 -->
+  <div class="ck-result-wrap hidden" id="pgRepeat">
+    <div class="ck-ticket" id="repeatTicket"></div>
     <button class="btn-primary" id="btnRepeatTicket" data-i18n="view_eticket">查看电子票</button>
-    <button class="btn-primary" id="btnRepeatHome" style="background:#2A2A2C" data-i18n="back_home">回到首页</button>
+    <button class="btn-primary btn-home" id="btnRepeatHome" data-i18n="back_home">回到首页</button>
   </div>
 </div>
 
-<script src="/h5/ec9/js/i18n.js?v=20261118ec8ck"></script>
+<script src="/h5/ec9/js/i18n.js?v=20261201tk"></script>
 <script src="/h5/ec9/js/common.js?v=20261118ec8ck"></script>
 <script>
 (function () {
@@ -86,6 +135,9 @@
   function show(id) {
     pages.forEach(function (p) { document.getElementById(p).classList.add("hidden"); });
     document.getElementById(id).classList.remove("hidden");
+    // 结果页切到蓝底；common.js 的 fitViewport 会同步 html/body 底色，避免 iOS 回弹露白边
+    document.getElementById("app").classList.toggle("ck-blue", id === "pgOk" || id === "pgRepeat");
+    try { if (window.dispatchEvent && window.Event) window.dispatchEvent(new Event("resize")); } catch (e) {}
   }
   function err(msg) {
     var p = document.getElementById("errPill");
@@ -101,16 +153,110 @@
   function typeText(t) {
     return Number(t) === 2 ? E.t("ck_type_2") : E.t("ck_type_1");
   }
-  function infoRows(d) {
-    var g = (d && d.guest) || {};
-    var c = (d && d.checkin) || {};
+  /* ===== 签到成功页票面（2026-12-01）=====
+     票种等级：尊享票=SVIP、标准票=VIP，纯展示映射，不动计价/库存/票种表。
+     权益词条沿用电子票页的 ben_*，不另写一套。 */
+  var KINDS = {
+    5: { key: "tk_name_vip",  en: "SVIP PASS",     accent: "#2743A8", bg: "#F5EBD0", fg: "#8A6A16", bd: "#DCC486", badge: "SVIP",    perks: "ben_vip" },
+    2: { key: "tk_name_std",  en: "VIP PASS",      accent: "#3056D4", bg: "#EAF0FF", fg: "#2743A8", bd: "#CFE0FF", badge: "VIP",     perks: "ben_std" },
+    1: { key: "tk_name_free", en: "COMPLIMENTARY", accent: "#5B6B8C", bg: "#EEF1F6", fg: "#4B5A78", bd: "#DDE3EC", badge: "INVITED", perks: "ben_std" },
+    4: { key: "tk_name_stu",  en: "STUDENT PASS",  accent: "#2B77C8", bg: "#E9F4FB", fg: "#1F5F9E", bd: "#CFE6F5", badge: "STUDENT", perks: "ben_student" }
+  };
+  function ticketKind(d) {
+    var t = (d && d.ticket) || {}, id = Number(t.id) || 0, n = String(t.name || "");
+    if (KINDS[id]) return KINDS[id];
+    if (/尊享|VIP|Premium/i.test(n)) return KINDS[5];
+    if (/学生|學生|Student/i.test(n)) return KINDS[4];
+    if (/免费|免費|Complimentary|Invited/i.test(n)) return KINDS[1];
+    return KINDS[2];
+  }
+  function maskPhone(p) {
+    var s = String(p == null ? "" : p).replace(/[\s\-()（）]/g, "");
+    if (!s) return "—";
+    return s.length < 8 ? s : s.slice(0, 3) + "****" + s.slice(-4);
+  }
+  function perksHtml(key) {
+    var lines = E.t(key).split("\n").map(function (s) { return s.trim(); })
+      .filter(function (s) { return s && !/^[✗×❌]$/.test(s); });
+    return "<ul>" + lines.map(function (s) { return "<li>" + E.esc(s) + "</li>"; }).join("") + "</ul>";
+  }
+  function tkRow(k, v, cls) {
+    return '<div class="tk-row"><span class="k">' + E.esc(k) + '</span>' +
+      '<span class="v ' + (cls || "") + '">' + E.esc(v) + "</span></div>";
+  }
+  function renderTicket(elId, d, isRepeat) {
+    var box = document.getElementById(elId);
+    var k = ticketKind(d);
+    var g = (d && d.guest) || {}, c = (d && d.checkin) || {};
+    var e = (d && d.event) || (evtInfo && evtInfo.event) || {};
     var fn = E.param("name", ""), fc = E.param("company", "");
-    var html = '<div class="fee-title">' + E.t("checkin_title") + '</div>';
-    html += '<div class="fee-row"><span>' + E.t("ck_name") + '</span><span>' + E.esc(g.name || fn || "—") + '</span></div>';
-    html += '<div class="fee-row"><span>' + E.t("ck_company") + '</span><span>' + E.esc(g.company || fc || "—") + '</span></div>';
-    html += '<div class="fee-row"><span>' + E.t("ck_time") + '</span><span>' + fmt(c.checkin_time) + '</span></div>';
-    if (d && d.location_type) html += '<div class="fee-row"><span>' + E.t("ck_type") + '</span><span>' + E.esc(typeText(d.location_type)) + '</span></div>';
-    return html;
+    var phone = E.S.phone || phoneInput.value.trim() || E.param("phone", "");
+    var brand = E.S.lang === "en" ? "EC9 · PHYSICAL AI, HERE AND NOW" : "EC9 · EARTH CLONE PROJECT 9";
+    var dateTxt = e.start_time ? fmt(e.start_time) : (E.t("home_date") + "  10:00");
+
+    box.style.setProperty("--tk-accent", k.accent);
+    box.style.setProperty("--tk-badge-bg", k.bg);
+    box.style.setProperty("--tk-badge-fg", k.fg);
+    box.style.setProperty("--tk-badge-bd", k.bd);
+
+    box.innerHTML = '<div class="tk-accent"></div>' +
+      '<div class="tk-face">' +
+        '<div class="tk-badge">' + E.esc(k.badge) + "</div>" +
+        '<div class="tk-kind">' + E.esc(E.t(k.key)) + "</div>" +
+        '<div class="tk-kind-en">' + E.esc(k.en) + " · " + E.esc(brand) + "</div>" +
+        '<div class="tk-event">' + E.esc(E.t("tk_event_name")) + "</div>" +
+        '<div class="tk-meta">' + E.esc(dateTxt) + "　" + E.esc(E.t("home_loc")) + "<br>" +
+          E.esc(E.t("tk_ticket_no")) + "　" + E.esc((d && d.checkin_code) || "—") + "</div>" +
+      "</div>" +
+      '<div class="tk-sep"></div>' +
+      '<div class="tk-ok">' +
+        '<img src="/h5/ec9/assets/' + (isRepeat ? "earth_blue_repeat.png" : "earth_green_signin.png") + '" alt="">' +
+        '<div class="t">' + E.esc(E.t(isRepeat ? "checkin_already" : "checkin_ok")) + "</div>" +
+        '<div class="s">' + E.esc(E.t(isRepeat ? "checkin_already_sub" : "checkin_done_tip")) + "</div>" +
+        '<div class="stamp">' + E.esc(fmt(c.checkin_time)) + " · " + E.esc(typeText(d && d.location_type)) + "</div>" +
+      "</div>" +
+      '<div class="tk-sep"></div>' +
+      '<div class="tk-guest">' +
+        '<div class="h">' + E.esc(E.t("tk_guest_info")) + "</div>" +
+        tkRow(E.t("ck_name"), g.name || fn || "—", "big") +
+        tkRow(E.t("tk_phone"), maskPhone(phone)) +
+        tkRow(E.t("et_company_label"), g.company || fc || "—") +
+        tkRow(E.t("tk_focus"), (d && d.focus) || "—") +
+        tkRow(E.t("tk_reg_status"), E.t("tk_reg_status_ok"), "hl") +
+        tkRow(E.t("tk_reg_time"), fmt(d && d.reg_time)) +
+        tkRow(E.t("ck_type"), typeText(d && d.location_type)) +
+      "</div>" +
+      '<div class="tk-perks">' +
+        '<div class="bar"><span class="on tk-tab" data-tab="b">' + E.esc(E.t("tab_benefits")) + "</span>" +
+          '<span class="tk-tab" data-tab="a">' + E.esc(E.t("tab_agenda")) + "</span></div>" +
+        '<div class="tk-panel">' + perksHtml(k.perks) + "</div>" +
+        '<div class="tk-fold">' + E.esc(E.t("tk_fold")) + " ↑</div>" +
+      "</div>";
+
+    var panel = box.querySelector(".tk-panel"), fold = box.querySelector(".tk-fold");
+    box.querySelectorAll(".tk-tab").forEach(function (el) {
+      el.addEventListener("click", function () {
+        box.querySelectorAll(".tk-tab").forEach(function (x) { x.classList.remove("on"); });
+        el.classList.add("on");
+        if (el.dataset.tab === "a") {
+          panel.classList.add("is-agenda");
+          panel.innerHTML = E.agendaHtml();
+          fold.style.display = "none";
+        } else {
+          panel.classList.remove("is-agenda");
+          panel.innerHTML = perksHtml(k.perks);
+          fold.style.display = "";
+          fold.textContent = E.t("tk_fold") + " ↑";
+        }
+      });
+    });
+    fold.addEventListener("click", function () {
+      var ul = panel.querySelector("ul");
+      if (!ul) return;
+      var hide = ul.style.display !== "none";
+      ul.style.display = hide ? "none" : "";
+      fold.textContent = hide ? E.t("tk_expand") + " ↓" : E.t("tk_fold") + " ↑";
+    });
   }
   function renderEvt(info) {
     evtInfo = info || {};
@@ -163,10 +309,10 @@
     var p = code ? E.Api.checkinByCode(phone, code, extras()) : E.Api.checkin(phone, Number(eventId));
     p.then(function (d) {
       if (d && d.already) {
-        document.getElementById("repeatBox").innerHTML = infoRows(d);
+        renderTicket("repeatTicket", d, true);
         show("pgRepeat");
       } else {
-        document.getElementById("okBox").innerHTML = infoRows(d);
+        renderTicket("okTicket", d, false);
         if (d && d.guest && d.guest.name) E.S.patch({ name: d.guest.name });
         show("pgOk");
       }

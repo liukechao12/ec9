@@ -174,6 +174,35 @@ router.post('/admin-checkin', authenticate, operationLog('checkins', '管理员�
   }
 });
 
+// 签到成功页票面展示字段：纯读，不参与签到判定；失败只记日志，绝不影响签到结果
+async function buildTicketFace(reg, knownCode) {
+  const out = {
+    ticket: null,
+    checkin_code: knownCode || null,
+    focus: reg.focus || '',
+    reg_time: reg.registration_time || reg.submitted_at || reg.created_at || null
+  };
+  try {
+    const { sequelize } = require('../models');
+    const Q = sequelize.QueryTypes.SELECT;
+    if (reg.ticket_type_id) {
+      const tt = await sequelize.query(
+        "SELECT id,name FROM ec9_ticket_types WHERE id=:id LIMIT 1",
+        { replacements: { id: reg.ticket_type_id }, type: Q }
+      );
+      if (tt[0]) out.ticket = { id: Number(tt[0].id), name: tt[0].name };
+    }
+    if (!out.checkin_code) {
+      const cc = await sequelize.query(
+        "SELECT code FROM ec9_checkin_codes WHERE registration_id=:r ORDER BY id LIMIT 1",
+        { replacements: { r: reg.id }, type: Q }
+      );
+      if (cc[0]) out.checkin_code = cc[0].code;
+    }
+  } catch (e) { console.error('[by-phone] 票面字段读取失败:', e); }
+  return out;
+}
+
 // 通过「活动级签到码 + 手机号」签到（对齐 EC8 /checkin/<码> → by-phone）
 // ⚠️ EC9 与 EC8 的三处必要适配：
 //    1) 手机号是 phone_hmac（HMAC-SHA256），且要先 normalizePhone 支持国际号；
@@ -212,7 +241,7 @@ router.post('/by-phone', async (req, res) => {
 
     // 3. 报名资格：优先自主报名 paid，兼容老邀约链路
     const regRows = await sequelize.query(
-      "SELECT id,invitation_id,ticket_type_id FROM ec9_registrations WHERE guest_id=:g AND event_id=:e AND status='paid' ORDER BY id LIMIT 1",
+      "SELECT id,invitation_id,ticket_type_id,focus,registration_time,submitted_at,created_at FROM ec9_registrations WHERE guest_id=:g AND event_id=:e AND status='paid' ORDER BY id LIMIT 1",
       { replacements: { g: guest.id, e: cc.event_id }, type: Q }
     );
     let reg = regRows[0];
@@ -225,7 +254,7 @@ router.post('/by-phone', async (req, res) => {
       if (!invRows.length) return res.status(404).json({ code: 404, message: '未报名或手机号错误' });
       invitationId = invRows[0].id;
       const fallback = await sequelize.query(
-        "SELECT id,invitation_id,ticket_type_id FROM ec9_registrations WHERE invitation_id=:i ORDER BY id LIMIT 1",
+        "SELECT id,invitation_id,ticket_type_id,focus,registration_time,submitted_at,created_at FROM ec9_registrations WHERE invitation_id=:i ORDER BY id LIMIT 1",
         { replacements: { i: invitationId }, type: Q }
       );
       reg = fallback[0];
@@ -240,12 +269,14 @@ router.post('/by-phone', async (req, res) => {
       { replacements: { r: reg.id }, type: Q }
     );
     if (dupRows.length) {
+      const face = await buildTicketFace(reg, null);
       return res.json({
         code: 200, message: '您已签到',
         data: {
           status: 'already', already: true, checkin: dupRows[0],
           guest: { name: guest.name, company: guest.company },
-          location_type: Number(cc.code_type)
+          location_type: Number(cc.code_type),
+          ...face
         }
       });
     }
@@ -296,13 +327,16 @@ router.post('/by-phone', async (req, res) => {
       });
     } catch (e) { console.error('[by-phone] 触发登记成功短信失败:', e); }
 
+    const face = await buildTicketFace(reg, codeRows[0].code);
+
     res.json({
       code: 200, message: '签到成功',
       data: {
         status: 'checked_in', already: false, checkin,
         guest: { name: guest.name, company: guest.company },
         event: await Event.findByPk(cc.event_id),
-        location_type: Number(cc.code_type)
+        location_type: Number(cc.code_type),
+        ...face
       }
     });
   } catch (error) {

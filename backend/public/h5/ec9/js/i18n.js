@@ -945,6 +945,30 @@ Object.assign(I18N["en"], {
   ck_type_2: "Shenzhen + Hong Kong, China",
   ck_code_invalid: "Invalid or disabled check-in code"
 });
+/* ===== 签到成功页 · 票面三段（2026-12-01）=====
+   只追加新键，不改任何既有键；票种等级徽章（SVIP/VIP 等）为通用英文，不做翻译。 */
+Object.assign(I18N["zh-CN"], {
+  tk_event_name: "地球克隆计划9",
+  tk_name_vip: "尊享票", tk_name_std: "标准票", tk_name_free: "免费票", tk_name_stu: "学生票",
+  tk_ticket_no: "票号", tk_guest_info: "嘉宾信息", tk_focus: "关注方向", tk_phone: "手机号",
+  tk_reg_status: "报名状态", tk_reg_status_ok: "报名成功", tk_reg_time: "报名时间",
+  tk_fold: "收起权益", tk_expand: "查看门票权益"
+});
+Object.assign(I18N["zh-Hant"], {
+  tk_event_name: "地球克隆計劃9",
+  tk_name_vip: "尊享票", tk_name_std: "標準票", tk_name_free: "免費票", tk_name_stu: "學生票",
+  tk_ticket_no: "票號", tk_guest_info: "嘉賓資訊", tk_focus: "關注方向", tk_phone: "手機號",
+  tk_reg_status: "報名狀態", tk_reg_status_ok: "報名成功", tk_reg_time: "報名時間",
+  tk_fold: "收起權益", tk_expand: "查看門票權益"
+});
+Object.assign(I18N["en"], {
+  tk_event_name: "Earth Clone Project 9",
+  tk_name_vip: "VIP Pass", tk_name_std: "Standard Pass", tk_name_free: "Complimentary", tk_name_stu: "Student Pass",
+  tk_ticket_no: "Ticket No.", tk_guest_info: "Attendee Information", tk_focus: "Interests", tk_phone: "Mobile",
+  tk_reg_status: "Registration", tk_reg_status_ok: "Confirmed", tk_reg_time: "Registered at",
+  tk_fold: "Hide benefits", tk_expand: "Show benefits"
+});
+
 
 /* 老板特邀邀约码（2026-11-19）：锁定票种 / 免费免审 / 提交即出票 */
 Object.assign(I18N["zh-CN"], {
